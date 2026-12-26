@@ -7,12 +7,8 @@ jobs:
   test-fetch:
     runs-on: ubuntu-latest
     steps:
-      - name: Find Seat & Menu URLs
+      - name: Inspect roomStatus HTML
         run: |
-          echo "=== 1. 메인에서 좌석/열람실 관련 링크 찾기 ==="
-          curl -sS -L -m 15 -A "Mozilla/5.0" "https://www.snlib.go.kr/ct/index.do" -o main.html
-          grep -Eo 'href="[^"]*(seat|room|ezlib|status|chair)[^"]*"' main.html | head -n 15 || echo "좌석 링크 미검출"
-
-          echo "=== 2. 식단 게시판 최신 글 제목/링크 찾기 ==="
-          curl -sS -L -m 15 -A "Mozilla/5.0" "https://www.snlib.go.kr/ct/menu/10128/bbs/20004/bbsPostList.do" -o menu.html
-          grep -E "bbsPostDetail|주간식단|식단표" menu.html | head -n 15 || echo "식단 링크 미검출"
+          curl -sS -L -m 15 -A "Mozilla/5.0" "https://www.snlib.go.kr/ct/contents/roomStatus.do" -o room.html
+          grep -oE "<tr[^>]*>.*</tr>" room.html | head -n 12 || true
+          grep -oE "(1열람실|2열람실|3열람실|구역|잔여|사용).{0,80}" room.html | head -n 20 || true
