@@ -2,7 +2,7 @@ name: Update Library Data
 
 on:
   schedule:
-    - cron: "*/30 * * * *"
+    - cron: "0 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -15,88 +15,35 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
-      - name: Fetch seats & menu metadata
+          node-version: "22"
+      - name: Update menu board metadata
         run: |
           node -e '
             const fs = require("fs");
-
-            function stripTags(s) {
-              return s.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
-            }
-
-            async function run() {
-              const nowKst = new Date(Date.now() + 9 * 3600 * 1000)
-                .toISOString().replace("T", " ").slice(0, 19);
-
-              // 1. 좌석 현황 파싱 (표 행 추출 시도)
-              const seatsPath = "data/seats.json";
-              const prevSeats = fs.existsSync(seatsPath) ? JSON.parse(fs.readFileSync(seatsPath, "utf8")) : {};
-              const seatRes = await fetch("https://www.snlib.go.kr/ct/contents/roomStatus.do", {
-                headers: { "User-Agent": "Mozilla/5.0" }
-              });
-              if (seatRes.ok) {
-                const html = await seatRes.text();
-                const rows = [];
-                const trMatches = html.match(/<tr[\s\S]*?<\/tr>/gi) || [];
-                for (const tr of trMatches) {
-                  const cells = [...tr.matchAll(/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/gi)].map(m => stripTags(m[1]));
-                  if (cells.length >= 5 && /열람실|구역|층/.test(cells[0])) {
-                    const nums = cells.slice(1).map(c => Number(c.replace(/[^0-9]/g, ""))).filter(n => !Number.isNaN(n));
-                    if (nums.length >= 3) {
-                      const [total, used, remaining] = nums;
-                      rows.push({ name: cells[0], total, used, remaining });
-                    }
-                  }
-                }
-                if (rows.length > 0) {
-                  const total = rows.reduce((a, r) => a + r.total, 0);
-                  const used = rows.reduce((a, r) => a + r.used, 0);
-                  const remaining = rows.reduce((a, r) => a + r.remaining, 0);
-                  const nextSeats = {
-                    updatedAt: nowKst,
-                    sourceUrl: "https://www.snlib.go.kr/ct/contents/roomStatus.do",
-                    libraries: {
-                      "중앙도서관": { total, used, remaining, rooms: rows }
-                    }
-                  };
-                  fs.writeFileSync(seatsPath, JSON.stringify(nextSeats, null, 2) + "\n");
-                  console.log("seats.json updated:", rows.length, "rooms");
-                } else {
-                  console.log("seats table not matched; keeping existing seats.json");
-                }
-              }
-
-              // 2. 식단 게시판 최신 글 제목/링크 갱신
+            const stripTags = s => s.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+            (async () => {
+              const nowKst = new Date(Date.now() + 9 * 3600 * 1000).toISOString().replace("T", " ").slice(0, 19);
               const menuPath = "data/menu.json";
-              const prevMenu = fs.existsSync(menuPath) ? JSON.parse(fs.readFileSync(menuPath, "utf8")) : {};
-              const menuRes = await fetch("https://www.snlib.go.kr/ct/menu/10128/bbs/20004/bbsPostList.do", {
+              const prev = fs.existsSync(menuPath) ? JSON.parse(fs.readFileSync(menuPath, "utf8")) : {};
+              const res = await fetch("https://www.snlib.go.kr/ct/menu/10128/bbs/20004/bbsPostList.do", {
                 headers: { "User-Agent": "Mozilla/5.0" }
               });
-              if (menuRes.ok) {
-                const html = await menuRes.text();
-                const titleMatch = html.match(/<a[^>]*href="[^"]*bbsPostDetail[^"]*"[^>]*>([\s\S]*?)<\/a>/i)
-                  || html.match(/(20\d{2}년[^\n<]*식단[^\n<]*|[^\n<]*주간식단[^\n<]*)/i);
-                const latestTitle = titleMatch ? stripTags(titleMatch[1] || titleMatch[0]) : (prevMenu.latestTitle || "");
-                const nextMenu = {
-                  ...prevMenu,
-                  updatedAt: nowKst.slice(0, 10),
-                  sourceUrl: "https://www.snlib.go.kr/ct/menu/10128/bbs/20004/bbsPostList.do",
-                  latestTitle
-                };
-                fs.writeFileSync(menuPath, JSON.stringify(nextMenu, null, 2) + "\n");
-                console.log("menu.json latestTitle:", latestTitle);
-              }
-            }
-
-            run().catch(e => {
-              console.error("Update failed:", e.message);
-              process.exit(0);
-            });
+              if (!res.ok) return;
+              const html = await res.text();
+              const match = html.match(/<a[^>]*href="[^"]*bbsPostDetail[^"]*"[^>]*>([\s\S]*?)<\/a>/i);
+              const latestTitle = match ? stripTags(match[1]) : (prev.latestTitle || "");
+              const next = {
+                ...prev,
+                updatedAt: nowKst.slice(0, 10),
+                sourceUrl: "https://www.snlib.go.kr/ct/menu/10128/bbs/20004/bbsPostList.do",
+                latestTitle
+              };
+              fs.writeFileSync(menuPath, JSON.stringify(next, null, 2) + "\n");
+            })().catch(e => console.error(e.message));
           '
       - name: Commit if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/
-          git diff --cached --quiet || (git commit -m "chore: update library seats and menu" && git push)
+          git add data/menu.json
+          git diff --cached --quiet || (git commit -m "chore: update menu metadata" && git push)
