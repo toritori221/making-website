@@ -27,74 +27,63 @@
     <header class="mb-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
       <div>
         <h1 class="text-2xl font-bold tracking-tight text-slate-900">성남시 주요 도서관 안내</h1>
-        <p class="text-sm text-slate-500 mt-1">서현 · 중앙 · 수내도서관 공식 확인 및 개인 메모</p>
+        <p class="text-sm text-slate-500 mt-1">서현 · 중앙 · 수내도서관 현황 및 중앙도서관 식단</p>
       </div>
       <div id="clock" class="text-sm font-medium text-slate-600 bg-white border border-slate-200 px-3 py-1.5 rounded-lg self-start sm:self-auto">
         --:--:--
       </div>
     </header>
 
-    <!-- 안내 배너 -->
-    <div class="mb-6 rounded-xl bg-amber-50 border border-amber-200 p-4 text-sm text-amber-900 leading-relaxed">
-      <strong class="font-semibold">좌석 확인 안내:</strong> 외부 조회 페이지(ezlib)는 실제 발권 현황과 다르게 모두 사용 가능(0석 사용)으로 표시될 수 있습니다. 정확한 이용 가능 여부와 휴관일은 아래 <strong>공식 홈페이지</strong> 또는 <strong>성남시립도서관 앱</strong>에서 확인해 주세요.
-    </div>
-
-    <!-- 필터 & 검색 -->
-    <div class="mb-6 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-      <div class="flex flex-wrap gap-2" id="filterButtons">
-        <button data-filter="all" class="filter-btn px-3.5 py-1.5 rounded-full text-sm font-medium bg-slate-900 text-white transition">전체</button>
-        <button data-filter="서현도서관" class="filter-btn px-3.5 py-1.5 rounded-full text-sm font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition">서현도서관</button>
-        <button data-filter="중앙도서관" class="filter-btn px-3.5 py-1.5 rounded-full text-sm font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition">중앙도서관</button>
-        <button data-filter="수내도서관" class="filter-btn px-3.5 py-1.5 rounded-full text-sm font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition">수내도서관</button>
-      </div>
-      <input
-        id="searchInput"
-        type="text"
-        placeholder="열람실·도서관 검색..."
-        class="w-full sm:w-56 px-3.5 py-1.5 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400"
-      />
-    </div>
-
-    <!-- 도서관 카드 목록 -->
-    <div id="libraryList" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8"></div>
-
-    <!-- 중앙도서관 구내식당 식단 안내 (추가된 섹션) -->
-    <section class="bg-white border border-slate-200 rounded-xl p-5 mb-6">
+    <!-- 중앙도서관 좌석 현황 (data/seats.json 연동) -->
+    <section class="bg-white border border-slate-200 rounded-xl p-5 mb-6 shadow-sm">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
         <div>
-          <h2 class="text-base font-semibold text-slate-900">중앙도서관 구내식당 식단</h2>
-          <p class="text-xs text-slate-500 mt-0.5">공식 식단표를 확인하거나 이번 주 메뉴를 붙여넣어 두고 빠르게 확인하세요.</p>
+          <h2 class="text-base font-bold text-slate-900">중앙도서관 열람실 좌석 현황</h2>
+          <p id="seatMeta" class="text-xs text-slate-500 mt-0.5">데이터 불러오는 중...</p>
         </div>
-        <div class="flex items-center gap-2">
-          <span id="menuSaveStatus" class="text-xs text-slate-400">자동 저장됨</span>
-          <a href="https://www.snlib.go.kr/ct/index.do" target="_blank" rel="noopener noreferrer"
-             class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 text-white hover:bg-slate-800 transition">
-            중앙도서관 공식 식단 확인 ↗
-          </a>
-        </div>
+        <a href="https://www.snlib.go.kr/ct/index.do" target="_blank" rel="noopener noreferrer"
+           class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-slate-900 text-white hover:bg-slate-800 transition self-start sm:self-auto">
+          공식 실시간 현황 열기 ↗
+        </a>
       </div>
-
-      <!-- 중식 / 석식 / 주간식단 탭 -->
-      <div class="flex gap-1.5 mb-3" id="menuTabs">
-        <button data-tab="lunch" class="menu-tab px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 text-white transition">중식</button>
-        <button data-tab="dinner" class="menu-tab px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">석식</button>
-        <button data-tab="weekly" class="menu-tab px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">주간 식단 메모</button>
-      </div>
-
-      <textarea
-        id="menuInput"
-        rows="4"
-        placeholder="중식 메뉴를 입력하거나 복사해 붙여넣으세요. (예: 쌀밥, 된장찌개, 제육볶음, 배추김치)"
-        class="w-full p-3 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400 resize-y"
-      ></textarea>
-      <p class="text-[11px] text-slate-400 mt-2">
-        * 외부 사이트 보안 정책(CORS)으로 인해 공식 식단 자동 불러오기는 제한되어, 입력하신 내용이 이 기기 브라우저에 자동 저장됩니다.
+      <div id="seatSummary" class="text-sm text-slate-800 bg-slate-50 border border-slate-100 rounded-lg p-3 mb-3"></div>
+      <div id="seatRooms" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs"></div>
+      <p class="text-[11px] text-slate-400 mt-3">
+        * 자동 연동 테스트 중이며, 현재 수치는 저장소(data/seats.json) 기준입니다. 방문 전 공식 링크를 함께 확인해 주세요.
       </p>
     </section>
 
-    <!-- 공식 바로가기 -->
+    <!-- 중앙도서관 구내식당 식단 (data/menu.json + 브라우저 메모) -->
+    <section class="bg-white border border-slate-200 rounded-xl p-5 mb-6 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">중앙도서관 구내식당 식단</h2>
+          <p id="menuMeta" class="text-xs text-slate-500 mt-0.5">공식 식단표를 확인하거나 메뉴를 저장해 두세요.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="menuSaveStatus" class="text-xs text-slate-400">자동 저장됨</span>
+          <a href="https://www.snlib.go.kr/ct/menu/10128/bbs/20004/bbsPostList.do" target="_blank" rel="noopener noreferrer"
+             class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 text-white hover:bg-slate-800 transition">
+            식단표 게시판 ↗
+          </a>
+        </div>
+      </div>
+      <div class="flex gap-1.5 mb-3">
+        <button data-tab="lunch" class="menu-tab px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 text-white transition">중식</button>
+        <button data-tab="dinner" class="menu-tab px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">석식</button>
+        <button data-tab="weekly" class="menu-tab px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">주간 메모</button>
+      </div>
+      <textarea
+        id="menuInput"
+        rows="3"
+        placeholder="식단 메뉴를 붙여넣으면 이 기기 브라우저에 자동 저장됩니다."
+        class="w-full p-3 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400 resize-y"
+      ></textarea>
+    </section>
+
+    <!-- 공식 채널 바로가기 -->
     <section class="bg-white border border-slate-200 rounded-xl p-5 mb-6">
-      <h2 class="text-base font-semibold text-slate-900 mb-3">공식 채널 바로가기</h2>
+      <h2 class="text-base font-semibold text-slate-900 mb-3">도서관 공식 채널 바로가기</h2>
       <div class="flex flex-wrap gap-2.5">
         <a href="https://www.snlib.go.kr" target="_blank" rel="noopener noreferrer"
            class="px-4 py-2 rounded-lg text-sm font-medium bg-slate-900 text-white hover:bg-slate-800 transition">
@@ -106,104 +95,27 @@
         </a>
         <a href="https://play.google.com/store/apps/details?id=com.yesjnet.sslib&hl=ko" target="_blank" rel="noopener noreferrer"
            class="px-4 py-2 rounded-lg text-sm font-medium bg-slate-100 text-slate-800 hover:bg-slate-200 transition">
-          공식 Android 앱 (Play 스토어) ↗
+          공식 Android 앱 ↗
         </a>
       </div>
     </section>
 
-    <!-- 개인 메모장 (로컬 저장) -->
+    <!-- 개인 메모장 -->
     <section class="bg-white border border-slate-200 rounded-xl p-5">
       <div class="flex items-center justify-between mb-2">
         <h2 class="text-base font-semibold text-slate-900">내 도서관 메모</h2>
         <span id="saveStatus" class="text-xs text-slate-400">자동 저장됨</span>
       </div>
-      <p class="text-xs text-slate-500 mb-3">자주 앉는 좌석 번호, 운영 시간 변동, 휴관일 등을 적어두면 이 기기 브라우저에 자동 저장됩니다.</p>
       <textarea
         id="memoInput"
-        rows="4"
-        placeholder="예: 중앙도서관 3층 창가 자리 콘센트 있음 / 월요일 정기휴관 확인"
+        rows="3"
+        placeholder="예: 중앙도서관 3층 창가 자리 콘센트 있음 / 월요일 정기휴관"
         class="w-full p-3 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400 resize-y"
       ></textarea>
     </section>
   </div>
 
   <script>
-    const libraries = [
-      {
-        name: "서현도서관",
-        badge: "분당구 서현동",
-        desc: "일반열람실 및 자료실 운영 정보는 통합 홈페이지에서 확인하세요.",
-        note: "방문 전 당일 좌석 발권 및 휴관 여부를 공식 앱·홈페이지에서 확인하는 것을 권장합니다.",
-        url: "https://www.snlib.go.kr"
-      },
-      {
-        name: "중앙도서관",
-        badge: "분당구 야탑동",
-        desc: "총 640석 규모 열람실 구성. 상세 운영 시간 및 예약 안내를 확인하세요.",
-        note: "시험 기간이나 주말에는 조기 만석이 잦으므로 출발 전 공식 채널 확인이 안전합니다.",
-        url: "https://www.snlib.go.kr/ct/index.do"
-      },
-      {
-        name: "수내도서관",
-        badge: "분당구 수내동",
-        desc: "열람실·노트북 이용 구역 및 휴관일 정보는 통합 홈페이지에서 확인하세요.",
-        note: "외부 조회 화면에서 사용 좌석이 0으로 보일 수 있으므로 공식 경로로 확인하세요.",
-        url: "https://www.snlib.go.kr"
-      }
-    ];
-
-    let activeFilter = "all";
-    const listEl = document.getElementById("libraryList");
-    const searchEl = document.getElementById("searchInput");
-
-    function render() {
-      const q = searchEl.value.trim().toLowerCase();
-      const filtered = libraries.filter(lib => {
-        const matchFilter = activeFilter === "all" || lib.name === activeFilter;
-        const matchSearch = !q ||
-          lib.name.toLowerCase().includes(q) ||
-          lib.badge.toLowerCase().includes(q) ||
-          lib.desc.toLowerCase().includes(q);
-        return matchFilter && matchSearch;
-      });
-
-      if (filtered.length === 0) {
-        listEl.innerHTML = `<div class="col-span-full text-center py-10 text-sm text-slate-500 bg-white border border-slate-200 rounded-xl">검색 결과가 없습니다.</div>`;
-        return;
-      }
-
-      listEl.innerHTML = filtered.map(lib => `
-        <article class="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between shadow-sm">
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <h3 class="text-lg font-bold text-slate-900">${lib.name}</h3>
-              <span class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">${lib.badge}</span>
-            </div>
-            <p class="text-sm text-slate-600 leading-relaxed mb-3">${lib.desc}</p>
-            <p class="text-xs text-slate-500 bg-slate-50 border border-slate-100 rounded-lg p-2.5 leading-relaxed">${lib.note}</p>
-          </div>
-          <a href="${lib.url}" target="_blank" rel="noopener noreferrer"
-             class="mt-4 inline-flex items-center justify-center w-full px-3 py-2 rounded-lg text-sm font-medium border border-slate-300 text-slate-800 hover:bg-slate-50 transition">
-            공식 안내 페이지 열기 ↗
-          </a>
-        </article>
-      `).join("");
-    }
-
-    // 필터 버튼
-    document.querySelectorAll(".filter-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        activeFilter = btn.dataset.filter;
-        document.querySelectorAll(".filter-btn").forEach(b => {
-          b.className = "filter-btn px-3.5 py-1.5 rounded-full text-sm font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition";
-        });
-        btn.className = "filter-btn px-3.5 py-1.5 rounded-full text-sm font-medium bg-slate-900 text-white transition";
-        render();
-      });
-    });
-
-    searchEl.addEventListener("input", render);
-
     // 시계
     function updateClock() {
       const now = new Date();
@@ -220,23 +132,55 @@
     updateClock();
     setInterval(updateClock, 1000);
 
-    // 중앙도서관 식단 탭 & 로컬 저장
+    // 좌석 현황 로드
+    async function loadSeats() {
+      const metaEl = document.getElementById("seatMeta");
+      const sumEl = document.getElementById("seatSummary");
+      const roomsEl = document.getElementById("seatRooms");
+      try {
+        const res = await fetch("./data/seats.json", { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        const central = data.libraries?.["중앙도서관"];
+        if (!central) throw new Error("데이터 없음");
+
+        const rate = central.total ? ((central.used / central.total) * 100).toFixed(1) : "0.0";
+        metaEl.textContent = `기준 시각: ${data.updatedAt || data.checkedAt || "-"}`;
+        sumEl.innerHTML = `총 <strong>${central.total}</strong>석 · 사용 <strong>${central.used}</strong>석 · 잔여 <strong class="text-emerald-700">${central.remaining}</strong>석 (이용률 ${rate}%)`;
+
+        roomsEl.innerHTML = (central.rooms || []).map(r => {
+          const pct = r.total ? Math.round((r.used / r.total) * 100) : 0;
+          return `
+            <div class="border border-slate-200 rounded-lg p-3 bg-white">
+              <div class="flex justify-between font-medium text-slate-900 mb-1">
+                <span>${r.name}</span>
+                <span class="text-emerald-700">잔여 ${r.remaining}석</span>
+              </div>
+              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-1">
+                <div class="h-full bg-emerald-500 rounded-full" style="width: ${pct}%"></div>
+              </div>
+              <div class="text-[11px] text-slate-500">전체 ${r.total}석 · 사용 ${r.used}석 (${pct}%)</div>
+            </div>
+          `;
+        }).join("");
+      } catch (e) {
+        metaEl.textContent = "data/seats.json을 불러오지 못했습니다. 공식 링크에서 확인해 주세요.";
+        sumEl.textContent = "표시할 좌석 데이터가 없습니다.";
+        roomsEl.innerHTML = "";
+      }
+    }
+
+    // 식단 로드 & 로컬 저장
     const menuInput = document.getElementById("menuInput");
     const menuSaveStatus = document.getElementById("menuSaveStatus");
-    const MENU_STORAGE_KEY = "snlib_central_menu_v1";
-    const menuPlaceholders = {
-      lunch: "중식 메뉴를 입력하거나 복사해 붙여넣으세요. (예: 쌀밥, 된장찌개, 제육볶음, 배추김치)",
-      dinner: "석식 메뉴를 입력하거나 복사해 붙여넣으세요. (예: 잡곡밥, 미역국, 돈까스, 깍두기)",
-      weekly: "이번 주 식단표를 자유롭게 붙여넣어 두고 확인하세요."
-    };
-
+    const menuMeta = document.getElementById("menuMeta");
+    const MENU_STORAGE_KEY = "snlib_central_menu_v2";
     let activeMenuTab = "lunch";
-    let menuData = JSON.parse(localStorage.getItem(MENU_STORAGE_KEY) || '{"lunch":"","dinner":"","weekly":""}');
+    let menuData = { lunch: "", dinner: "", weekly: "" };
 
-    function loadMenuTab(tab) {
+    function renderMenuTab(tab) {
       activeMenuTab = tab;
       menuInput.value = menuData[tab] || "";
-      menuInput.placeholder = menuPlaceholders[tab];
       document.querySelectorAll(".menu-tab").forEach(t => {
         t.className = t.dataset.tab === tab
           ? "menu-tab px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 text-white transition"
@@ -244,8 +188,29 @@
       });
     }
 
-    document.querySelectorAll(".menu-tab").forEach(tab => {
-      tab.addEventListener("click", () => loadMenuTab(tab.dataset.tab));
+    async function initMenu() {
+      const saved = JSON.parse(localStorage.getItem(MENU_STORAGE_KEY) || "null");
+      if (saved) {
+        menuData = saved;
+      } else {
+        try {
+          const res = await fetch("./data/menu.json", { cache: "no-store" });
+          if (res.ok) {
+            const json = await res.json();
+            menuData = {
+              lunch: json.lunch || "",
+              dinner: json.dinner || "",
+              weekly: json.weekly || ""
+            };
+            menuMeta.textContent = `기본값 기준: ${json.updatedAt || "-"} (직접 수정 시 브라우저 저장)`;
+          }
+        } catch (e) {}
+      }
+      renderMenuTab("lunch");
+    }
+
+    document.querySelectorAll(".menu-tab").forEach(btn => {
+      btn.addEventListener("click", () => renderMenuTab(btn.dataset.tab));
     });
 
     menuInput.addEventListener("input", () => {
@@ -255,20 +220,19 @@
       setTimeout(() => { menuSaveStatus.textContent = "자동 저장됨"; }, 1200);
     });
 
-    loadMenuTab("lunch");
-
-    // 메모 자동 저장
+    // 개인 메모 자동 저장
     const memoInput = document.getElementById("memoInput");
     const saveStatus = document.getElementById("saveStatus");
-    const STORAGE_KEY = "snlib_personal_memo_v1";
-    memoInput.value = localStorage.getItem(STORAGE_KEY) || "";
+    const MEMO_KEY = "snlib_personal_memo_v1";
+    memoInput.value = localStorage.getItem(MEMO_KEY) || "";
     memoInput.addEventListener("input", () => {
-      localStorage.setItem(STORAGE_KEY, memoInput.value);
+      localStorage.setItem(MEMO_KEY, memoInput.value);
       saveStatus.textContent = "저장 완료";
       setTimeout(() => { saveStatus.textContent = "자동 저장됨"; }, 1200);
     });
 
-    render();
+    loadSeats();
+    initMenu();
   </script>
 </body>
 </html>
