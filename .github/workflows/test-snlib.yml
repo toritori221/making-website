@@ -1,18 +1,18 @@
 name: Test SNLib Connection
 
 on:
-  workflow_dispatch: # Actions 탭에서 수동 버튼으로 바로 테스트
+  workflow_dispatch:
 
 jobs:
   test-fetch:
     runs-on: ubuntu-latest
     steps:
-      - name: Check Seat & Menu Pages
+      - name: Find Seat & Menu URLs
         run: |
-          echo "=== 1. 중앙도서관 메인 확인 ==="
-          curl -sS -L -m 15 -A "Mozilla/5.0" -o main.html -w "HTTP Status: %{http_code}\n" "https://www.snlib.go.kr/ct/index.do" || echo "연결 실패"
-          grep -Eo "열람실|좌석|식단" main.html | head -n 10 || echo "키워드 없음"
+          echo "=== 1. 메인에서 좌석/열람실 관련 링크 찾기 ==="
+          curl -sS -L -m 15 -A "Mozilla/5.0" "https://www.snlib.go.kr/ct/index.do" -o main.html
+          grep -Eo 'href="[^"]*(seat|room|ezlib|status|chair)[^"]*"' main.html | head -n 15 || echo "좌석 링크 미검출"
 
-          echo "=== 2. 중앙도서관 식단 게시판 확인 ==="
-          curl -sS -L -m 15 -A "Mozilla/5.0" -o menu.html -w "HTTP Status: %{http_code}\n" "https://www.snlib.go.kr/ct/menu/10128/bbs/20004/bbsPostList.do" || echo "연결 실패"
-          grep -Eo "식단|주간|중식|석식" menu.html | head -n 10 || echo "키워드 없음"
+          echo "=== 2. 식단 게시판 최신 글 제목/링크 찾기 ==="
+          curl -sS -L -m 15 -A "Mozilla/5.0" "https://www.snlib.go.kr/ct/menu/10128/bbs/20004/bbsPostList.do" -o menu.html
+          grep -E "bbsPostDetail|주간식단|식단표" menu.html | head -n 15 || echo "식단 링크 미검출"
