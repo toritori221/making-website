@@ -1,0 +1,18 @@
+name: Test SNLib Connection
+
+on:
+  workflow_dispatch: # Actions 탭에서 수동 버튼으로 바로 테스트
+
+jobs:
+  test-fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Seat & Menu Pages
+        run: |
+          echo "=== 1. 중앙도서관 메인 확인 ==="
+          curl -sS -L -m 15 -A "Mozilla/5.0" -o main.html -w "HTTP Status: %{http_code}\n" "https://www.snlib.go.kr/ct/index.do" || echo "연결 실패"
+          grep -Eo "열람실|좌석|식단" main.html | head -n 10 || echo "키워드 없음"
+
+          echo "=== 2. 중앙도서관 식단 게시판 확인 ==="
+          curl -sS -L -m 15 -A "Mozilla/5.0" -o menu.html -w "HTTP Status: %{http_code}\n" "https://www.snlib.go.kr/ct/menu/10128/bbs/20004/bbsPostList.do" || echo "연결 실패"
+          grep -Eo "식단|주간|중식|석식" menu.html | head -n 10 || echo "키워드 없음"
